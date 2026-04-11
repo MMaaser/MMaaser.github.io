@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRC Scouting Dashboard</title>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Config: edit config/event-config.js to change event code + TBA key each season -->
+  <script src="config/event-config.js"></script>
+  <script src="config/firebase-config.js"></script>
+  <!-- Dashboard styles -->
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- Sync code modal -->
+<div id="sync-modal">
+  <div class="sync-box">
+    <h2>Enter Sync Code</h2>
+    <p>Use the same code as your scouts to see their data live.</p>
+    <input id="sync-input" type="text" placeholder="e.g. TEAM1234"
+           onkeydown="if(event.key==='Enter') joinCode()">
+    <button id="sync-join" onclick="joinCode()">View Dashboard</button>
+  </div>
+</div>
+
+<header>
+  <h1 id="page-title">FRC Scouting Dashboard</h1>
+  <div class="hright">
+    <span id="pill-code"   class="pill p-grey">No code</span>
+    <span id="pill-fb"     class="pill p-grey">Firebase —</span>
+    <span id="pill-sb"     class="pill p-grey">Statbotics —</span>
+    <button class="btn btn-code"   onclick="changeCode()">Change Code</button>
+    <button class="btn btn-qr"     onclick="showQR()">📱 Scout QR</button>
+    <button class="btn btn-export" onclick="exportCSV()">Export CSV</button>
+    <button class="btn btn-clear"  onclick="clearAll()">Clear Data</button>
+  </div>
+</header>
+
+<!-- Summary chips: Teams scouted, total entries, event code, SB team count -->
+<div class="strip">
+  <div class="chip"><div class="chip-val" id="c-teams">—</div><div class="chip-label">Teams</div></div>
+  <div class="chip"><div class="chip-val" id="c-entries">—</div><div class="chip-label">Entries</div></div>
+  <div class="chip"><div class="chip-val" id="c-event">—</div><div class="chip-label">Event</div></div>
+  <div class="chip"><div class="chip-val" id="c-sb">—</div><div class="chip-label">SB Teams</div></div>
+  <div class="chip chip-warn" id="missing-chip" style="display:none;" onclick="toggleMissingPanel()" title="Click to see which matches are incomplete">
+    <div class="chip-val" id="c-missing">0</div>
+    <div class="chip-label">⚠ Gaps</div>
+  </div>
+</div>
+<div class="timestamp" id="ts"></div>
+<!-- Missing matches panel — only visible when gaps exist -->
+<div id="missing-panel" style="display:none;"></div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab tab-active" id="tab-match"    onclick="switchTab('match')">Match Data</button>
+  <button class="tab"            id="tab-alliance" onclick="switchTab('alliance')">Alliance Selection</button>
+</div>
+
+<!-- ── Match data table ─────────────────────────────────────────── -->
+<div id="match-data-wrap" class="wrap">
+  <table>
+    <thead>
+      <!-- Section headers: SCOUTED columns vs STATBOTICS EPA columns -->
+      <!-- TODO: add more section headers if you add new column groups (e.g. PIT SCOUTING) -->
+      <tr class="sec-hdr">
+        <th colspan="2" class="lbl-scout no-sort">RANKING</th>
+        <th colspan="4" class="lbl-scout no-sort">SCOUTED</th>
+        <th colspan="4" class="sb-div lbl-sb no-sort">STATBOTICS EPA</th>
+        <th colspan="1" class="lbl-scout no-sort">PICK LIST</th>
+      </tr>
+      <tr id="hdr">
+        <!-- onclick="sortBy(...)" matches the field names in js/dashboard.js processData() -->
+        <!-- TODO: add new columns here + matching sort key + rendering in renderTable() -->
+        <th onclick="sortBy('sbRank')"    data-col="sbRank">Rank</th>
+        <th onclick="sortBy('t')"         data-col="t">Team</th>
+        <th onclick="sortBy('scoutAuto')" data-col="scoutAuto">Auto<br>avg pts</th>
+        <th onclick="sortBy('scoutTele')" data-col="scoutTele">Teleop<br>avg pts</th>
+
+        <th onclick="sortBy('climbRate')" data-col="climbRate">Climb<br>%</th>
+        <th onclick="sortBy('sbTotal')"   data-col="sbTotal"  class="sb-div">Total</th>
+        <th onclick="sortBy('sbAuto')"    data-col="sbAuto">Auto</th>
+        <th onclick="sortBy('sbTele')"    data-col="sbTele">Teleop</th>
+        <th onclick="sortBy('sbEnd')"     data-col="sbEnd">End</th>
+        <th class="no-sort">Status</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr class="no-data"><td colspan="10">Enter your sync code to load data.</td></tr>
+    </tbody>
+  </table>
+</div><!-- #match-data-wrap -->
+
+<!-- ── Alliance Selection ────────────────────────────────────────── -->
+<div id="alliance-wrap" class="wrap" style="display:none;">
+
+  <!-- Our Alliance banner -->
+  <div class="alliance-banner">
+    <div style="flex:1;">
+      <div class="alliance-banner-label">Our Alliance</div>
+      <div id="our-alliance-teams">
+        <span class="as-empty">No teams selected yet — tap "Ours" on any team below</span>
+      </div>
+    </div>
+    <button class="btn btn-clear" onclick="clearAllianceSelection()">Reset</button>
+  </div>
+
+  <table id="alliance-table">
+    <thead>
+      <tr class="sec-hdr">
+        <th colspan="5" class="lbl-scout no-sort">TEAMS</th>
+        <th colspan="3" class="lbl-scout no-sort">QUICK ACTIONS</th>
+      </tr>
+      <tr>
+        <th>Team</th>
+        <th>SB Rank</th>
+        <th>EPA Total</th>
+        <th>Scout Auto</th>
+        <th>Scout Tele</th>
+        <th></th><th></th><th></th>
+      </tr>
+    </thead>
+    <tbody id="alliance-tbody">
+      <tr class="no-data"><td colspan="8">Enter your sync code to load data.</td></tr>
+    </tbody>
+  </table>
+
+</div><!-- #alliance-wrap -->
+
+<!-- QR code modal — scouts scan this to open match.html -->
+<div id="qr-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:none;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:32px;text-align:center;max-width:320px;width:90%;">
+    <div style="font-size:18px;font-weight:700;margin-bottom:4px;color:#111;">Scan to Scout</div>
+    <div style="font-size:13px;color:#666;margin-bottom:20px;" id="qr-url-label"></div>
+    <div id="qr-code-img"></div>
+    <button onclick="document.getElementById('qr-modal').style.display='none'" style="margin-top:20px;padding:10px 28px;font-size:15px;border:none;border-radius:8px;background:#222;color:#fff;cursor:pointer;">Close</button>
+  </div>
+</div>
+
+<!-- Team detail modal (populated by openTeamModal() in js/dashboard.js) -->
+<div id="team-modal">
+  <div class="tm-box">
+    <button class="tm-close" onclick="closeTeamModal()">&#x2715;</button>
+    <div class="tm-title" id="tm-title">—</div>
+    <div class="tm-sub"   id="tm-sub"></div>
+    <div class="tm-sb"    id="tm-sb"></div>
+    <div class="tm-entries">
+      <h3 id="tm-entries-hdr">Scouting Entries</h3>
+      <div id="tm-entries-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- season/game-fields.js must load before dashboard.js -->
+<script src="season/game-fields.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>
