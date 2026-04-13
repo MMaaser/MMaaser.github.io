@@ -38,6 +38,11 @@ var syncCode = null;
 var entriesRef = null;
 var isConnected = false; // live Firebase connection state
 
+//functions
+function getIdBase(name) {
+  return name.slice(name.indexOf("_"), name.length);
+}
+
 // ============================================================
 // NAVIGATION
 // ============================================================
@@ -191,8 +196,8 @@ function onFieldClick(event) {
   var y = event.offsetY * scaleY;
 
   var coords = x + "," + y;
-  var changingXY = document.getElementById("XY" + base);
-  var changingIn = document.getElementById("input" + base);
+  var changingXY = document.getElementById("XY_" + base);
+  var changingIn = document.getElementById("input_" + base);
   var restrictEl = document.getElementById("clickRestriction" + base);
   var restriction = restrictEl ? restrictEl.value : "none";
 
