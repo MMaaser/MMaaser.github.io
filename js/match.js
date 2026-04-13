@@ -196,8 +196,8 @@ function onFieldClick(event) {
   var y = event.offsetY * scaleY;
 
   var coords = x + "," + y;
-  var changingXY = document.getElementById("XY_" + base);
-  var changingIn = document.getElementById("input_" + base);
+  var changingXY = document.getElementById("XY" + base);
+  var changingIn = document.getElementById("input" + base);
   var restrictEl = document.getElementById("clickRestriction" + base);
   var restriction = restrictEl ? restrictEl.value : "none";
 
