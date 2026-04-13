@@ -53,11 +53,14 @@ var FIELD_LABELS = {
   ts1: "Teleop Shot 1",
   ts5: "Teleop Shot 5",
   tmf: "Teleop Missed",
+  tb: "Times Beached",
 
   // ── MISC (mostly game-agnostic) ──
   die: "Died/Immobilized",
   tip: "Tippy",
   dta: "Downtime Actions",
+  dc: "Defence Capability",
+  rs: "Speed",
   cmm: "Comments",
 };
 
