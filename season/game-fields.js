@@ -26,7 +26,6 @@
 //
 // ============================================================
 
-
 // ── 1. FIELD LABELS ──────────────────────────────────────────
 //
 //  One entry per named field in match.html.
@@ -39,34 +38,32 @@
 //
 var FIELD_LABELS = {
   // Pre-match (game-agnostic — rarely needs changing)
-  s:   'Scouter',
-  e:   'Event',
-  l:   'Match Level',
-  m:   'Match #',
-  r:   'Robot',
-  t:   'Team #',
+  s: "Scouter",
+  e: "Event",
+  m: "Match #",
+  r: "Robot",
+  t: "Team #",
   // ── AUTO (2026 game-specific) ──
-  ad8: 'Dumps 8',
-  as1: 'Auton Shot 1',
-  as5: 'Auton Shot 5',
-  amf: 'Auton Missed',
-  ac1: 'Auton L1 Climb',
+  ad8: "Dumps 8",
+  as1: "Auton Shot 1",
+  as5: "Auton Shot 5",
+  amf: "Auton Missed",
+  ac1: "Auton L1 Climb",
   // ── TELEOP (2026 game-specific) ──
-  taw: 'Won Auto?',
-  ts1: 'Teleop Shot 1',
-  ts5: 'Teleop Shot 5',
-  tmf: 'Teleop Missed',
+  taw: "Won Auto?",
+  ts1: "Teleop Shot 1",
+  ts5: "Teleop Shot 5",
+  tmf: "Teleop Missed",
 
   // ── ENDGAME (2026 game-specific) ──
-  ect: 'Climb Timer (s)',
-  efs: 'Final Status',
+  ect: "Climb Timer (s)",
+  efs: "Final Status",
   // ── MISC (mostly game-agnostic) ──
-  die: 'Died/Immobilized',
-  tip: 'Tippy',
-  dta: 'Downtime Actions',
-  cmm: 'Comments'
+  die: "Died/Immobilized",
+  tip: "Tippy",
+  dta: "Downtime Actions",
+  cmm: "Comments",
 };
-
 
 // ── 2. LABEL MAPS ────────────────────────────────────────────
 //
@@ -76,31 +73,33 @@ var FIELD_LABELS = {
 
 // Endgame final status  ← update each season for new climb levels
 var EFS_LABELS = {
-  '1': 'Level 1 Climb',
-  '2': 'Level 2 Climb',
-  '3': 'Level 3 Climb',
-  'F': 'Failed Climb',
-  'X': 'Not attempted'
+  1: "Level 1 Climb",
+  2: "Level 2 Climb",
+  3: "Level 3 Climb",
+  F: "Failed Climb",
+  X: "Not attempted",
 };
 
 // Between-match / downtime actions  ← update if options change
 var DTA_LABELS = {
-  'D': 'Defence',
-  'P': 'Pickup Fuel',
-  'B': 'Both',
-  'N': 'No Actions'
+  D: "Defence",
+  P: "Pickup Fuel",
+  B: "Both",
+  N: "No Actions",
 };
 
 // Robot positions — same every year, rarely needs changing
 var ROBOT_LABELS = {
-  r1:'Red-1', b1:'Blue-1',
-  r2:'Red-2', b2:'Blue-2',
-  r3:'Red-3', b3:'Blue-3'
+  r1: "Red-1",
+  b1: "Blue-1",
+  r2: "Red-2",
+  b2: "Blue-2",
+  r3: "Red-3",
+  b3: "Blue-3",
 };
 
 // Match levels — same every year, rarely needs changing
-var LEVEL_LABELS = { qm:'Quals', sf:'Semifinals', f:'Finals' };
-
+var LEVEL_LABELS = { qm: "Quals", sf: "Semifinals", f: "Finals" };
 
 // ── 3. FRIENDLY VALUE ────────────────────────────────────────
 //
@@ -109,16 +108,20 @@ var LEVEL_LABELS = { qm:'Quals', sf:'Semifinals', f:'Finals' };
 //  Add cases here when you add fields with radio/select options.
 //
 function friendlyValue(key, val) {
-  if (key === 'efs') return EFS_LABELS[val] || val;
-  if (key === 'dta') return DTA_LABELS[val] || val;
-  if (key === 'r')   return ROBOT_LABELS[val] || val;
-  if (key === 'l')   return LEVEL_LABELS[val] || val;
-  if (key === 'ad8' || key === 'ac1' || key === 'taw' ||
-      key === 'die' || key === 'tip')
-    return val === '1' ? 'Yes' : 'No';
-  return val || '—';
+  if (key === "efs") return EFS_LABELS[val] || val;
+  if (key === "dta") return DTA_LABELS[val] || val;
+  if (key === "r") return ROBOT_LABELS[val] || val;
+  if (key === "l") return LEVEL_LABELS[val] || val;
+  if (
+    key === "ad8" ||
+    key === "ac1" ||
+    key === "taw" ||
+    key === "die" ||
+    key === "tip"
+  )
+    return val === "1" ? "Yes" : "No";
+  return val || "—";
 }
-
 
 // ── 4. SEASON SCORING ────────────────────────────────────────
 //
@@ -134,13 +137,12 @@ function friendlyValue(key, val) {
 //  "Park" option, update numericFields and rewrite computeStats().
 //
 var SEASON_SCORING = {
-
   // Fields whose values are pushed into arrays and averaged
   // Must match name="xx" attributes in match.html
-  numericFields: ['as1', 'as5', 'ts1', 'ts5'],
+  numericFields: ["as1", "as5", "ts1", "ts5"],
 
   // Fields collected as raw strings (for categorical stats like climb rate)
-  rawFields: ['efs'],
+  rawFields: ["efs"],
 
   // ── SCORING FORMULA ──────────────────────────────────────
   //  s = accumulated team object:
@@ -154,21 +156,26 @@ var SEASON_SCORING = {
   //  Returns an object that gets merged into teamStats for each team.
   //  Keys here must match what renderTable() and renderAllianceTable() expect.
   //
-  computeStats: function(s) {
+  computeStats: function (s) {
     function _avg(arr) {
-      return arr.length ? arr.reduce(function(a,b){return a+b;},0)/arr.length : 0;
+      return arr.length
+        ? arr.reduce(function (a, b) {
+            return a + b;
+          }, 0) / arr.length
+        : 0;
     }
-    var climbs = s.efs.filter(function(v){ return v==='1'||v==='2'||v==='3'; });
+    var climbs = s.efs.filter(function (v) {
+      return v === "1" || v === "2" || v === "3";
+    });
     return {
       // 2026 scoring: Shot1 = 1pt, Shot5 = 5pts
-      scoutAuto:  _avg(s.as1)*1 + _avg(s.as5)*5,
-      scoutTele:  _avg(s.ts1)*1 + _avg(s.ts5)*5,
+      scoutAuto: _avg(s.as1) * 1 + _avg(s.as5) * 5,
+      scoutTele: _avg(s.ts1) * 1 + _avg(s.ts5) * 5,
 
-      climbRate:  s.matches ? (climbs.length / s.matches) * 100 : 0
+      climbRate: s.matches ? (climbs.length / s.matches) * 100 : 0,
     };
-  }
+  },
 };
-
 
 // ── 5. MODAL FIELDS ──────────────────────────────────────────
 //
@@ -184,26 +191,67 @@ var SEASON_SCORING = {
 //
 var MODAL_FIELDS = [
   // ── Auto ──
-  { key: 'as1',  label: 'Auto Shot 1' },
-  { key: 'as5',  label: 'Auto Shot 5' },
-  { key: 'amf',  label: 'Auto Missed' },
-  { key: 'ad8',  label: 'Dumps 8',         fn: function(v){ return v==='1'?'Yes':'No'; } },
-  { key: 'ac1',  label: 'L1 Climb',        fn: function(v){ return v==='1'?'Yes':'No'; } },
+  { key: "as1", label: "Auto Shot 1" },
+  { key: "as5", label: "Auto Shot 5" },
+  { key: "amf", label: "Auto Missed" },
+  {
+    key: "ad8",
+    label: "Dumps 8",
+    fn: function (v) {
+      return v === "1" ? "Yes" : "No";
+    },
+  },
+  {
+    key: "ac1",
+    label: "L1 Climb",
+    fn: function (v) {
+      return v === "1" ? "Yes" : "No";
+    },
+  },
   // ── Teleop ──
-  { key: 'taw',  label: 'Won Auto',        fn: function(v){ return v==='1'?'Yes':'No'; } },
-  { key: 'ts1',  label: 'Tele Shot 1' },
-  { key: 'ts5',  label: 'Tele Shot 5' },
-  { key: 'tmf',  label: 'Tele Missed' },
+  {
+    key: "taw",
+    label: "Won Auto",
+    fn: function (v) {
+      return v === "1" ? "Yes" : "No";
+    },
+  },
+  { key: "ts1", label: "Tele Shot 1" },
+  { key: "ts5", label: "Tele Shot 5" },
+  { key: "tmf", label: "Tele Missed" },
 
   // ── Endgame ──
-  { key: 'ect',  label: 'Climb Timer (s)' },
-  { key: 'efs',  label: 'Final Status',    fn: function(v){ return EFS_LABELS[v]||v||'—'; } },
+  { key: "ect", label: "Climb Timer (s)" },
+  {
+    key: "efs",
+    label: "Final Status",
+    fn: function (v) {
+      return EFS_LABELS[v] || v || "—";
+    },
+  },
   // ── Misc ──
-  { key: 'die',  label: 'Died',            fn: function(v){ return v==='1'?'Yes':'No'; } },
-  { key: 'tip',  label: 'Tippy',           fn: function(v){ return v==='1'?'Yes':'No'; } },
-  { key: 'dta',  label: 'Downtime',        fn: function(v){ return DTA_LABELS[v]||v||'—'; } }
+  {
+    key: "die",
+    label: "Died",
+    fn: function (v) {
+      return v === "1" ? "Yes" : "No";
+    },
+  },
+  {
+    key: "tip",
+    label: "Tippy",
+    fn: function (v) {
+      return v === "1" ? "Yes" : "No";
+    },
+  },
+  {
+    key: "dta",
+    label: "Downtime",
+    fn: function (v) {
+      return DTA_LABELS[v] || v || "—";
+    },
+  },
 ];
-
 
 // ── 6. SQL EXPORT COLUMNS ─────────────────────────────────────
 //
@@ -216,30 +264,30 @@ var MODAL_FIELDS = [
 //
 var SQL_EXPORT_COLUMNS = [
   // ── Prematch ──
-  { key: 's',   col: 'scout' },
-  { key: 'e',   col: 'event_code' },
-  { key: 'l',   col: 'match_level' },
-  { key: 'm',   col: 'match_number' },
-  { key: 'r',   col: 'robot_position' },
-  { key: 't',   col: 'team_number' },
-  { key: 'as',  col: 'auto_start_pos' },
+  { key: "s", col: "scout" },
+  { key: "e", col: "event_code" },
+  { key: "l", col: "match_level" },
+  { key: "m", col: "match_number" },
+  { key: "r", col: "robot_position" },
+  { key: "t", col: "team_number" },
+  { key: "as", col: "auto_start_pos" },
   // ── Auton ──
-  { key: 'ad8', col: 'auto_dumps_8' },
-  { key: 'as1', col: 'auto_shot_1' },
-  { key: 'as5', col: 'auto_shot_5' },
-  { key: 'amf', col: 'auto_missed_fuel' },
-  { key: 'ac1', col: 'auto_l1' },
+  { key: "ad8", col: "auto_dumps_8" },
+  { key: "as1", col: "auto_shot_1" },
+  { key: "as5", col: "auto_shot_5" },
+  { key: "amf", col: "auto_missed_fuel" },
+  { key: "ac1", col: "auto_l1" },
   // ── Teleop ──
-  { key: 'taw', col: 'won_auto' },
-  { key: 'ts1', col: 'tele_shot_1' },
-  { key: 'ts5', col: 'tele_shot_5' },
-  { key: 'tmf', col: 'tele_missed_fuel' },
+  { key: "taw", col: "won_auto" },
+  { key: "ts1", col: "tele_shot_1" },
+  { key: "ts5", col: "tele_shot_5" },
+  { key: "tmf", col: "tele_missed_fuel" },
   // ── Endgame ──
-  { key: 'ect', col: 'climb_time' },
-  { key: 'efs', col: 'final_status' },
+  { key: "ect", col: "climb_time" },
+  { key: "efs", col: "final_status" },
   // ── Postmatch ──
-  { key: 'die', col: 'died' },
-  { key: 'tip', col: 'tippy' },
-  { key: 'dta', col: 'downtime_actions' },
-  { key: 'cmm', col: 'comments' },
+  { key: "die", col: "died" },
+  { key: "tip", col: "tippy" },
+  { key: "dta", col: "downtime_actions" },
+  { key: "cmm", col: "comments" },
 ];

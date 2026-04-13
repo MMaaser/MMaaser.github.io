@@ -10,7 +10,7 @@
 //
 //  TO ADD OR CHANGE GAME FIELDS (each new season):
 //    1. Add/remove <input> elements in match.html (give each a name="xx" id="input_xx")
-//    2. Add the field label to FIELD_LABELS below (so the summary page shows it)
+//    2. Add the field label to FIELDmABELS below (so the summary page shows it)
 //    3. Add friendly display logic to friendlyValue() if needed
 //    The rest (data collection, submit, clear) is fully automatic.
 //
@@ -22,21 +22,21 @@
 
 // Touch swipe support
 document.addEventListener("touchstart", startTouch, false);
-document.addEventListener("touchend",   moveTouch,  false);
+document.addEventListener("touchend", moveTouch, false);
 
-var initialX   = null;
-var xThreshold = 0.3;   // fraction of screen width required to trigger swipe
-var slide      = 0;
+var initialX = null;
+var xThreshold = 0.3; // fraction of screen width required to trigger swipe
+var slide = 0;
 
 // TBA schedule cache
-var schedule      = null;
+var schedule = null;
 var scheduleEvent = null;
 
 // Firebase / sync
-var db          = null;
-var syncCode    = null;
-var entriesRef  = null;
-var isConnected = false;   // live Firebase connection state
+var db = null;
+var syncCode = null;
+var entriesRef = null;
+var isConnected = false; // live Firebase connection state
 
 // ============================================================
 // NAVIGATION
@@ -79,7 +79,7 @@ function startTouch(e) {
 function moveTouch(e) {
   if (initialX === null) return;
   var diffX = initialX - e.changedTouches[0].screenX;
-  if      (diffX / screen.width >  xThreshold) swipePage(1);
+  if (diffX / screen.width > xThreshold) swipePage(1);
   else if (diffX / screen.width < -xThreshold) swipePage(-1);
   initialX = null;
 }
@@ -89,30 +89,30 @@ function moveTouch(e) {
 // Add cases here as needed for other pages.
 function validatePage(pageIndex) {
   if (pageIndex === 0) {
-    var s = (document.getElementById('input_s').value || '').trim();
-    var m = (document.getElementById('input_m').value || '').trim();
+    var s = (document.getElementById("input_s").value || "").trim();
+    var m = (document.getElementById("input_m").value || "").trim();
     var r = document.querySelector('input[name="r"]:checked');
-    var t = (document.getElementById('input_t').value || '').trim();
-    if (!s) return 'Enter Scouter Initials before continuing.';
-    if (!m) return 'Enter a Match # before continuing.';
-    if (!r) return 'Select a Robot position before continuing.';
-    if (!t) return 'Team # is missing — check TBA auto-fill or enter manually.';
+    var t = (document.getElementById("input_t").value || "").trim();
+    if (!s) return "Enter Scouter Initials before continuing.";
+    if (!m) return "Enter a Match # before continuing.";
+    if (!r) return "Select a Robot position before continuing.";
+    if (!t) return "Team # is missing — check TBA auto-fill or enter manually.";
   }
   return null;
 }
 
 function showPageError(pageIndex, msg) {
-  var el = document.getElementById('page-error-' + pageIndex);
+  var el = document.getElementById("page-error-" + pageIndex);
   if (!el) return;
-  el.textContent = '\u26A0 ' + msg;
-  el.style.display = 'block';
+  el.textContent = "\u26A0 " + msg;
+  el.style.display = "block";
 }
 
 function clearPageError(pageIndex) {
-  var el = document.getElementById('page-error-' + pageIndex);
+  var el = document.getElementById("page-error-" + pageIndex);
   if (!el) return;
-  el.textContent = '';
-  el.style.display = 'none';
+  el.textContent = "";
+  el.style.display = "none";
 }
 
 // ============================================================
@@ -135,17 +135,17 @@ function getIdBase(name) {
 }
 
 function timer(element) {
-  var timerID       = element.firstChild;
-  var tId           = getIdBase(timerID.id);
-  var timerStatus   = document.getElementById("status"     + tId);
-  var startButton   = document.getElementById("start"      + tId);
+  var timerID = element.firstChild;
+  var tId = getIdBase(timerID.id);
+  var timerStatus = document.getElementById("status" + tId);
+  var startButton = document.getElementById("start" + tId);
   var intervalField = document.getElementById("intervalId" + tId);
-  var inp           = document.getElementById("input"      + tId);
+  var inp = document.getElementById("input" + tId);
 
   if (timerStatus.value === "stopped") {
     timerStatus.value = "started";
     startButton.setAttribute("value", "Stop");
-    var intId = setInterval(function() {
+    var intId = setInterval(function () {
       if (document.getElementById("status" + tId).value === "started") {
         var t = parseFloat(inp.value) + 0.1;
         inp.value = t.toFixed(1);
@@ -161,11 +161,11 @@ function timer(element) {
 }
 
 function resetTimer(element) {
-  var timerID       = element.firstChild;
-  var tId           = getIdBase(timerID.id);
-  var inp           = document.getElementById("input"      + tId);
-  var timerStatus   = document.getElementById("status"     + tId);
-  var startButton   = document.getElementById("start"      + tId);
+  var timerID = element.firstChild;
+  var tId = getIdBase(timerID.id);
+  var inp = document.getElementById("input" + tId);
+  var timerStatus = document.getElementById("status" + tId);
+  var startButton = document.getElementById("start" + tId);
   var intervalField = document.getElementById("intervalId" + tId);
 
   inp.value = 0;
@@ -183,12 +183,12 @@ function resetTimer(element) {
 // ============================================================
 
 function initCanvas() {
-  var img    = document.getElementById("img_as");
+  var img = document.getElementById("img_as");
   var canvas = document.getElementById("canvas_as");
   if (!canvas || !img) return;
-  canvas.width  = img.naturalWidth;
+  canvas.width = img.naturalWidth;
   canvas.height = img.naturalHeight;
-  canvas.style.width  = "min(" + img.naturalWidth + "px, 96vw)";
+  canvas.style.width = "min(" + img.naturalWidth + "px, 96vw)";
   canvas.style.height = "auto";
   drawFields();
 }
@@ -196,12 +196,14 @@ function initCanvas() {
 function drawFields() {
   var fields = document.querySelectorAll("[id*='canvas_']");
   for (var f of fields) {
-    var code    = f.id.substring(7);
-    var img     = document.getElementById("img_"   + code);
+    var code = f.id.substring(7);
+    var img = document.getElementById("img_" + code);
     var shapeEl = document.getElementById("shape_" + code);
     if (!img || !img.complete || !img.naturalWidth) continue;
 
-    var shapeArr = shapeEl ? shapeEl.value.split(" ") : ["circle","5","black","red","true"];
+    var shapeArr = shapeEl
+      ? shapeEl.value.split(" ")
+      : ["circle", "5", "black", "red", "true"];
     var ctx = f.getContext("2d");
     ctx.clearRect(0, 0, f.width, f.height);
     ctx.drawImage(img, 0, 0, f.width, f.height);
@@ -210,15 +212,16 @@ function drawFields() {
     if (xyStr.length > 2) {
       var pts = JSON.parse(xyStr);
       for (var p of pts) {
-        var coord  = p.split(",");
-        var cx     = parseFloat(coord[0]);
-        var cy     = parseFloat(coord[1]);
+        var coord = p.split(",");
+        var cx = parseFloat(coord[0]);
+        var cy = parseFloat(coord[1]);
         var radius = parseInt(shapeArr[1]) || 5;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, 2 * Math.PI, false);
-        ctx.lineWidth   = 2;
+        ctx.lineWidth = 2;
         ctx.strokeStyle = shapeArr[2] || "#FFFFFF";
-        if (shapeArr[4] && shapeArr[4].toLowerCase() === "true") ctx.fillStyle = shapeArr[3];
+        if (shapeArr[4] && shapeArr[4].toLowerCase() === "true")
+          ctx.fillStyle = shapeArr[3];
         ctx.stroke();
         if (shapeArr[4] && shapeArr[4].toLowerCase() === "true") ctx.fill();
       }
@@ -227,42 +230,44 @@ function drawFields() {
 }
 
 function onFieldClick(event) {
-    var target = event.target;
-    var base   = getIdBase(target.id);
+  var target = event.target;
+  var base = getIdBase(target.id);
 
-    // Get the scale between internal canvas resolution and displayed size
-    var rect   = target.getBoundingClientRect();
-    var scaleX = target.width  / rect.width;
-    var scaleY = target.height / rect.height;
+  // Get the scale between internal canvas resolution and displayed size
+  var rect = target.getBoundingClientRect();
+  var scaleX = target.width / rect.width;
+  var scaleY = target.height / rect.height;
 
-    // Scale offsetX/Y up to internal canvas coordinates
-    var x = event.offsetX * scaleX;
-    var y = event.offsetY * scaleY;
- 
-    var coords     = x + "," + y;
-    var changingXY = document.getElementById("XY"               + base);
-    var changingIn = document.getElementById("input"            + base);
-    var restrictEl = document.getElementById("clickRestriction" + base);
-    var restriction = restrictEl ? restrictEl.value : "none";
+  // Scale offsetX/Y up to internal canvas coordinates
+  var x = event.offsetX * scaleX;
+  var y = event.offsetY * scaleY;
 
-    if (restriction === "one") {
-        changingXY.value = JSON.stringify([coords]);
-        changingIn.value = JSON.stringify([1]);
-    } else {
-        var xyArr = JSON.parse(changingXY.value);
-        xyArr.push(coords);
-        changingXY.value = JSON.stringify(xyArr);
-    }
-    drawFields();
+  var coords = x + "," + y;
+  var changingXY = document.getElementById("XY" + base);
+  var changingIn = document.getElementById("input" + base);
+  var restrictEl = document.getElementById("clickRestriction" + base);
+  var restriction = restrictEl ? restrictEl.value : "none";
+
+  if (restriction === "one") {
+    changingXY.value = JSON.stringify([coords]);
+    changingIn.value = JSON.stringify([1]);
+  } else {
+    var xyArr = JSON.parse(changingXY.value);
+    xyArr.push(coords);
+    changingXY.value = JSON.stringify(xyArr);
+  }
+  drawFields();
 }
 
 function undo(element) {
-  var undoID      = element.firstChild;
-  var base        = getIdBase(undoID.id);
-  var changingXY  = document.getElementById("XY"    + base);
-  var changingIn  = document.getElementById("input" + base);
-  var xyArr  = JSON.parse(changingXY.value); xyArr.pop();
-  var boxArr = JSON.parse(changingIn.value); boxArr.pop();
+  var undoID = element.firstChild;
+  var base = getIdBase(undoID.id);
+  var changingXY = document.getElementById("XY" + base);
+  var changingIn = document.getElementById("input" + base);
+  var xyArr = JSON.parse(changingXY.value);
+  xyArr.pop();
+  var boxArr = JSON.parse(changingIn.value);
+  boxArr.pop();
   changingXY.value = JSON.stringify(xyArr);
   changingIn.value = JSON.stringify(boxArr);
   drawFields();
@@ -271,7 +276,8 @@ function undo(element) {
 function flip(element) {
   var flipID = element.firstChild;
   var canvas = document.getElementById("canvas" + getIdBase(flipID.id));
-  canvas.style.transform = canvas.style.transform === "" ? "rotate(180deg)" : "";
+  canvas.style.transform =
+    canvas.style.transform === "" ? "rotate(180deg)" : "";
   drawFields();
 }
 
@@ -289,11 +295,11 @@ function getDataObject() {
   var seen = [];
   var result = {};
 
-  Array.from(Form.elements, el => el.name).forEach(fn => {
+  Array.from(Form.elements, (el) => el.name).forEach((fn) => {
     if (fn && !seen.includes(fn)) seen.push(fn);
   });
 
-  seen.forEach(function(fieldname) {
+  seen.forEach(function (fieldname) {
     var field = Form[fieldname];
     if (field.type === "checkbox") {
       result[fieldname] = field.checked ? "1" : "0";
@@ -321,17 +327,23 @@ function getData() {
 // Edit that file — not this one — when the game changes.
 
 function updateSummary() {
-  var data  = getDataObject();
+  var data = getDataObject();
   var table = document.getElementById("summary-table");
   if (!table) return;
 
-  var rows = Object.keys(FIELD_LABELS).map(function(key) {
+  var rows = Object.keys(FIELD_LABELS).map(function (key) {
     var label = FIELD_LABELS[key];
-    var val   = friendlyValue(key, data[key] || "");
-    return '<tr>' +
-      '<td style="text-align:right;padding:4px 10px;color:#555;white-space:nowrap;">' + label + ':</td>' +
-      '<td style="text-align:left;padding:4px 10px;color:#000;font-weight:600;">' + val + '</td>' +
-    '</tr>';
+    var val = friendlyValue(key, data[key] || "");
+    return (
+      "<tr>" +
+      '<td style="text-align:right;padding:4px 10px;color:#555;white-space:nowrap;">' +
+      label +
+      ":</td>" +
+      '<td style="text-align:left;padding:4px 10px;color:#000;font-weight:600;">' +
+      val +
+      "</td>" +
+      "</tr>"
+    );
   });
 
   table.innerHTML = rows.join("");
@@ -342,9 +354,9 @@ function updateSummary() {
 // ============================================================
 
 function submitData() {
-  var data     = getDataObject();
+  var data = getDataObject();
   var statusEl = document.getElementById("submit-status");
-  var btn      = document.getElementById("submit");
+  var btn = document.getElementById("submit");
 
   // Basic validation — must have the 4 core fields
   if (!data.s || !data.m || !data.r || !data.t) {
@@ -354,7 +366,8 @@ function submitData() {
   }
 
   if (!syncCode) {
-    statusEl.textContent = "No sync code set — enter a code in the banner above.";
+    statusEl.textContent =
+      "No sync code set — enter a code in the banner above.";
     statusEl.style.color = "#c0392b";
     return;
   }
@@ -366,7 +379,8 @@ function submitData() {
   // queue locally. The queue flushes automatically on reconnect.
   if (!isConnected || !entriesRef) {
     queueAdd("sessions/" + syncCode + "/entries", data);
-    statusEl.textContent = "\uD83D\uDCF5 Saved offline \u2014 will sync when connected.";
+    statusEl.textContent =
+      "\uD83D\uDCF5 Saved offline \u2014 will sync when connected.";
     statusEl.style.color = "#e67e22";
     btn.setAttribute("value", "Queued \u2713");
     setTimeout(clearForm, 1500);
@@ -378,41 +392,50 @@ function submitData() {
   btn.disabled = true;
 
   // Duplicate check: same scouter + match # + robot + event = already submitted
-  entriesRef.once("value", function(snapshot) {
-    var existing = snapshot.val() || {};
-    var isDup = Object.values(existing).some(function(d) {
-      return d.s === data.s && d.m === data.m && d.r === data.r && d.e === data.e;
-    });
-    if (isDup) {
-      statusEl.textContent = "\u26A0 Duplicate \u2014 already submitted this match/robot/scouter.";
-      statusEl.style.color = "#c0392b";
-      btn.setAttribute("value", "Submit");
-      btn.disabled = false;
-      return;
-    }
-    entriesRef.push(data, function(err) {
-      if (err) {
-        // Firebase push failed — queue it so data isn't lost.
-        queueAdd("sessions/" + syncCode + "/entries", data);
-        statusEl.textContent = "\uD83D\uDCF5 Firebase error \u2014 saved offline, will retry.";
-        statusEl.style.color = "#e67e22";
-        btn.setAttribute("value", "Queued \u2713");
-        setTimeout(clearForm, 1500);
-      } else {
-        statusEl.textContent = "\u2713 Saved! Advancing to next match\u2026";
-        statusEl.style.color = "#27ae60";
-        btn.setAttribute("value", "Submitted \u2713");
-        setTimeout(clearForm, 1500);
+  entriesRef.once(
+    "value",
+    function (snapshot) {
+      var existing = snapshot.val() || {};
+      var isDup = Object.values(existing).some(function (d) {
+        return (
+          d.s === data.s && d.m === data.m && d.r === data.r && d.e === data.e
+        );
+      });
+      if (isDup) {
+        statusEl.textContent =
+          "\u26A0 Duplicate \u2014 already submitted this match/robot/scouter.";
+        statusEl.style.color = "#c0392b";
+        btn.setAttribute("value", "Submit");
+        btn.disabled = false;
+        return;
       }
-    });
-  }, function(err) {
-    // Duplicate check itself failed (lost connection mid-submit) — queue it.
-    queueAdd("sessions/" + syncCode + "/entries", data);
-    statusEl.textContent = "\uD83D\uDCF5 Lost connection \u2014 saved offline, will retry.";
-    statusEl.style.color = "#e67e22";
-    btn.setAttribute("value", "Queued \u2713");
-    setTimeout(clearForm, 1500);
-  });
+      entriesRef.push(data, function (err) {
+        if (err) {
+          // Firebase push failed — queue it so data isn't lost.
+          queueAdd("sessions/" + syncCode + "/entries", data);
+          statusEl.textContent =
+            "\uD83D\uDCF5 Firebase error \u2014 saved offline, will retry.";
+          statusEl.style.color = "#e67e22";
+          btn.setAttribute("value", "Queued \u2713");
+          setTimeout(clearForm, 1500);
+        } else {
+          statusEl.textContent = "\u2713 Saved! Advancing to next match\u2026";
+          statusEl.style.color = "#27ae60";
+          btn.setAttribute("value", "Submitted \u2713");
+          setTimeout(clearForm, 1500);
+        }
+      });
+    },
+    function (err) {
+      // Duplicate check itself failed (lost connection mid-submit) — queue it.
+      queueAdd("sessions/" + syncCode + "/entries", data);
+      statusEl.textContent =
+        "\uD83D\uDCF5 Lost connection \u2014 saved offline, will retry.";
+      statusEl.style.color = "#e67e22";
+      btn.setAttribute("value", "Queued \u2713");
+      setTimeout(clearForm, 1500);
+    },
+  );
 }
 
 // ============================================================
@@ -441,26 +464,32 @@ function copyData() {
 //
 // ============================================================
 
-var QUEUE_KEY = 'scout_offline_queue';
+var QUEUE_KEY = "scout_offline_queue";
 
 function queueLoad() {
-  try   { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
-  catch (e) { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
 }
 
 function queueSave(q) {
-  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
-  catch (e) { console.error('Offline queue save failed:', e); }
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+  } catch (e) {
+    console.error("Offline queue save failed:", e);
+  }
 }
 
 // Add one entry to the queue and refresh the banner.
 function queueAdd(refPath, data) {
   var q = queueLoad();
   q.push({
-    id:       'q_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-    refPath:  refPath,
-    data:     data,
-    queuedAt: new Date().toISOString()
+    id: "q_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+    refPath: refPath,
+    data: data,
+    queuedAt: new Date().toISOString(),
   });
   queueSave(q);
   updateBannerWithQueue();
@@ -468,7 +497,11 @@ function queueAdd(refPath, data) {
 
 // Remove one entry by its id after a successful flush.
 function queueRemove(id) {
-  queueSave(queueLoad().filter(function(item) { return item.id !== id; }));
+  queueSave(
+    queueLoad().filter(function (item) {
+      return item.id !== id;
+    }),
+  );
 }
 
 // Push all queued entries to Firebase. Called automatically on reconnect.
@@ -476,8 +509,8 @@ function queueFlush() {
   var q = queueLoad();
   if (!q.length || !db) return;
 
-  q.forEach(function(item) {
-    db.ref(item.refPath).push(item.data, function(err) {
+  q.forEach(function (item) {
+    db.ref(item.refPath).push(item.data, function (err) {
       if (!err) {
         queueRemove(item.id);
         updateBannerWithQueue();
@@ -494,14 +527,25 @@ function updateBannerWithQueue() {
   if (!isConnected) {
     showSyncBanner(
       count > 0
-        ? '\uD83D\uDCF5 Offline \u2014 ' + count + ' entr' + (count === 1 ? 'y' : 'ies') + ' queued'
-        : '\uD83D\uDCF5 Offline \u2014 ' + syncCode,
-      '#e67e22'
+        ? "\uD83D\uDCF5 Offline \u2014 " +
+            count +
+            " entr" +
+            (count === 1 ? "y" : "ies") +
+            " queued"
+        : "\uD83D\uDCF5 Offline \u2014 " + syncCode,
+      "#e67e22",
     );
   } else if (count > 0) {
-    showSyncBanner('\uD83D\uDD04 Syncing ' + count + ' queued entr' + (count === 1 ? 'y' : 'ies') + '\u2026', '#f39c12');
+    showSyncBanner(
+      "\uD83D\uDD04 Syncing " +
+        count +
+        " queued entr" +
+        (count === 1 ? "y" : "ies") +
+        "\u2026",
+      "#f39c12",
+    );
   } else {
-    showSyncBanner('Sync: ' + syncCode, '#27ae60');
+    showSyncBanner("Sync: " + syncCode, "#27ae60");
   }
 }
 
@@ -510,7 +554,14 @@ function updateBannerWithQueue() {
 // ============================================================
 
 function updateMatchStart() {
-  var robotMap = { r1:"Red-1", b1:"Blue-1", r2:"Red-2", b2:"Blue-2", r3:"Red-3", b3:"Blue-3" };
+  var robotMap = {
+    r1: "Red-1",
+    b1: "Blue-1",
+    r2: "Red-2",
+    b2: "Blue-2",
+    r3: "Red-3",
+    b3: "Blue-3",
+  };
   var robotField = document.forms.scoutingForm.r;
   if (robotField) {
     var displayR = document.getElementById("display_r");
@@ -530,31 +581,45 @@ function fetchSchedule() {
   var statusEl = document.getElementById("tba-status");
 
   // TBA_KEY comes from config/event-config.js
-  var key = (typeof TBA_KEY !== "undefined" && TBA_KEY) ? TBA_KEY : "";
+  var key = typeof TBA_KEY !== "undefined" && TBA_KEY ? TBA_KEY : "";
   if (!key) {
-    if (statusEl) statusEl.textContent = "TBA_KEY missing — set it in config/event-config.js";
+    if (statusEl)
+      statusEl.textContent =
+        "TBA_KEY missing — set it in config/event-config.js";
     return;
   }
 
   if (statusEl) statusEl.textContent = "Fetching TBA schedule…";
 
-  fetch("https://www.thebluealliance.com/api/v3/event/" + event + "/matches/simple", {
-    headers: { "X-TBA-Auth-Key": key }
-  })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
+  fetch(
+    "https://www.thebluealliance.com/api/v3/event/" + event + "/matches/simple",
+    {
+      headers: { "X-TBA-Auth-Key": key },
+    },
+  )
+    .then(function (r) {
+      return r.json();
+    })
+    .then(function (data) {
       if (Array.isArray(data)) {
-        schedule      = data;
+        schedule = data;
         scheduleEvent = event;
-        if (statusEl) statusEl.textContent = "✓ TBA: " + data.length + " matches loaded";
+        if (statusEl)
+          statusEl.textContent = "✓ TBA: " + data.length + " matches loaded";
         autoFillTeam();
       } else {
-        if (statusEl) statusEl.textContent = "TBA: " + (data.error || "No data — check EVENT_CODE in config/event-config.js");
+        if (statusEl)
+          statusEl.textContent =
+            "TBA: " +
+            (data.error ||
+              "No data — check EVENT_CODE in config/event-config.js");
         schedule = null;
       }
     })
-    .catch(function() {
-      if (statusEl) statusEl.textContent = "TBA fetch failed — check TBA_KEY in config/event-config.js";
+    .catch(function () {
+      if (statusEl)
+        statusEl.textContent =
+          "TBA fetch failed — check TBA_KEY in config/event-config.js";
     });
 }
 
@@ -562,22 +627,20 @@ function fetchSchedule() {
 function autoFillTeam() {
   if (!schedule) return;
   var matchNumEl = document.getElementById("input_m");
-  var levelEl    = document.querySelector('input[name="l"]:checked');
-  var robotEl    = document.querySelector('input[name="r"]:checked');
-  if (!matchNumEl || !matchNumEl.value || !levelEl || !robotEl) return;
+  var robotEl = document.querySelector('input[name="r"]:checked');
+  if (!matchNumEl || !matchNumEl.value || !robotEl) return;
 
   var matchNum = parseInt(matchNumEl.value);
-  var level    = levelEl.value;   // qm | sf | f
-  var robot    = robotEl.value;   // r1 | b1 | r2 | b2 | r3 | b3
+  var level = "qm"; // qm | sf | f
+  var robot = robotEl.value; // r1 | b1 | r2 | b2 | r3 | b3
 
   // Build the expected TBA match key, e.g. "2026milac_qm12"
-  var event    = (document.getElementById("input_e").value || "").trim();
+  var event = (document.getElementById("input_e").value || "").trim();
   var matchKey = event + "_" + level + matchNum;
 
-  var match = schedule.find(function(m) {
-    if (level === "qm") return m.key === matchKey;
+  var match = schedule.find(function (m) {
+    return m.key === matchKey;
     // For sf/f, match_number alone isn't unique — match by comp_level + match_number
-    return m.comp_level === level && m.match_number === matchNum;
   });
 
   if (!match) {
@@ -587,11 +650,11 @@ function autoFillTeam() {
 
   // Auto-fill team number from the correct alliance + position
   var allianceKey = robot.charAt(0) === "r" ? "red" : "blue";
-  var pos         = parseInt(robot.charAt(1)) - 1;
-  var alliance    = match.alliances[allianceKey];
+  var pos = parseInt(robot.charAt(1)) - 1;
+  var alliance = match.alliances[allianceKey];
   if (alliance && alliance.team_keys && alliance.team_keys[pos]) {
     var teamNum = alliance.team_keys[pos].replace("frc", "");
-    var teamEl  = document.getElementById("input_t");
+    var teamEl = document.getElementById("input_t");
     if (teamEl) teamEl.value = teamNum;
     var label = document.getElementById("teamname-label");
     if (label) label.textContent = "Auto-filled from TBA";
@@ -604,28 +667,45 @@ function autoFillTeam() {
 function showMatchPreview(match) {
   var el = document.getElementById("match-preview");
   if (!el) return;
-  if (!match) { el.innerHTML = ""; return; }
+  if (!match) {
+    el.innerHTML = "";
+    return;
+  }
 
-  var red  = (match.alliances.red.team_keys  || []).map(function(k){ return k.replace("frc",""); });
-  var blue = (match.alliances.blue.team_keys || []).map(function(k){ return k.replace("frc",""); });
+  var red = (match.alliances.red.team_keys || []).map(function (k) {
+    return k.replace("frc", "");
+  });
+  var blue = (match.alliances.blue.team_keys || []).map(function (k) {
+    return k.replace("frc", "");
+  });
 
   function cell(color, bg, label, team) {
-    return '<td style="background:' + bg + ';color:' + color + ';padding:8px 6px;text-align:center;width:33%;">' +
-      '<div style="font-size:10px;opacity:0.75;">' + label + '</div>' +
-      '<div style="font-size:18px;">' + (team||'?') + '</div></td>';
+    return (
+      '<td style="background:' +
+      bg +
+      ";color:" +
+      color +
+      ';padding:8px 6px;text-align:center;width:33%;">' +
+      '<div style="font-size:10px;opacity:0.75;">' +
+      label +
+      "</div>" +
+      '<div style="font-size:18px;">' +
+      (team || "?") +
+      "</div></td>"
+    );
   }
 
   el.innerHTML =
     '<table style="width:100%;border-collapse:collapse;">' +
-    '<tr>' +
-      cell('#fff','#c0392b','Red 1', red[0]) +
-      cell('#fff','#c0392b','Red 2', red[1]) +
-      cell('#fff','#c0392b','Red 3', red[2]) +
-    '</tr><tr>' +
-      cell('#fff','#1a5fa8','Blue 1', blue[0]) +
-      cell('#fff','#1a5fa8','Blue 2', blue[1]) +
-      cell('#fff','#1a5fa8','Blue 3', blue[2]) +
-    '</tr></table>';
+    "<tr>" +
+    cell("#fff", "#c0392b", "Red 1", red[0]) +
+    cell("#fff", "#c0392b", "Red 2", red[1]) +
+    cell("#fff", "#c0392b", "Red 3", red[2]) +
+    "</tr><tr>" +
+    cell("#fff", "#1a5fa8", "Blue 1", blue[0]) +
+    cell("#fff", "#1a5fa8", "Blue 2", blue[1]) +
+    cell("#fff", "#1a5fa8", "Blue 3", blue[2]) +
+    "</tr></table>";
 }
 
 // ============================================================
@@ -634,7 +714,7 @@ function showMatchPreview(match) {
 
 function clearForm() {
   // Save robot position so we can restore it for the next match
-  var savedRobotEl  = document.querySelector('input[name="r"]:checked');
+  var savedRobotEl = document.querySelector('input[name="r"]:checked');
   var savedRobotVal = savedRobotEl ? savedRobotEl.value : null;
 
   var slides = document.getElementById("main-panel-holder").children;
@@ -651,15 +731,20 @@ function clearForm() {
   }
 
   // Clear XY coordinates (field canvas)
-  document.querySelectorAll("[id*='XY_']").forEach(e => { e.value = "[]"; });
+  document.querySelectorAll("[id*='XY_']").forEach((e) => {
+    e.value = "[]";
+  });
 
   // Clear all input_ elements (counters, timers, text, checkboxes, radios)
   // Skips: match # (m), event (e), scouter (s) — these persist between matches
-  document.querySelectorAll("[id*='input_']").forEach(function(e) {
+  document.querySelectorAll("[id*='input_']").forEach(function (e) {
     var code = e.id.substring(6);
     if (code === "m" || code === "e" || code === "s") return;
     if (code.startsWith("r_") || code.startsWith("l_")) return;
-    if (e.className === "clickableImage") { e.value = "[]"; return; }
+    if (e.className === "clickableImage") {
+      e.value = "[]";
+      return;
+    }
 
     var radio = code.indexOf("_");
     if (radio > -1) {
@@ -680,12 +765,12 @@ function clearForm() {
         if (e.className === "counter" || e.className === "timer") {
           e.value = 0;
           if (e.className === "timer") {
-            var intF   = document.getElementById("intervalId_" + code);
-            var statF  = document.getElementById("status_"     + code);
-            var startB = document.getElementById("start_"      + code);
+            var intF = document.getElementById("intervalId_" + code);
+            var statF = document.getElementById("status_" + code);
+            var startB = document.getElementById("start_" + code);
             if (intF && intF.value !== "") clearInterval(intF.value);
-            if (intF)   intF.value  = "";
-            if (statF)  statF.value = "stopped";
+            if (intF) intF.value = "";
+            if (statF) statF.value = "stopped";
             if (startB) startB.setAttribute("value", "Start");
           }
         } else {
@@ -699,7 +784,9 @@ function clearForm() {
 
   // Restore robot position for next match (scouts stay on the same robot)
   if (savedRobotVal) {
-    var robotInput = document.querySelector('input[name="r"][value="' + savedRobotVal + '"]');
+    var robotInput = document.querySelector(
+      'input[name="r"][value="' + savedRobotVal + '"]',
+    );
     if (robotInput) robotInput.checked = true;
     var displayR = document.getElementById("display_r");
     if (displayR) displayR.value = savedRobotVal;
@@ -707,7 +794,10 @@ function clearForm() {
 
   // Reset submit button state
   var submitBtn = document.getElementById("submit");
-  if (submitBtn) { submitBtn.setAttribute("value", "Submit"); submitBtn.disabled = false; }
+  if (submitBtn) {
+    submitBtn.setAttribute("value", "Submit");
+    submitBtn.disabled = false;
+  }
 
   // Auto-fill team for new match + same robot position
   autoFillTeam();
@@ -721,28 +811,33 @@ function clearForm() {
 function initFirebase() {
   // DEFAULT_SYNC_CODE always wins — changing it in event-config.js
   // automatically moves all scouts to the new code on next load.
-  if (typeof DEFAULT_SYNC_CODE !== 'undefined' && DEFAULT_SYNC_CODE) {
+  if (typeof DEFAULT_SYNC_CODE !== "undefined" && DEFAULT_SYNC_CODE) {
     syncCode = DEFAULT_SYNC_CODE;
   } else {
     syncCode = localStorage.getItem("scout_sync_code");
   }
   if (syncCode) {
     localStorage.setItem("scout_sync_code", syncCode);
-    showSyncBanner('Sync: ' + syncCode, '#27ae60');
+    showSyncBanner("Sync: " + syncCode, "#27ae60");
     fetchSchedule();
   }
 
   try {
     firebase.initializeApp(FIREBASE_CONFIG);
     db = firebase.database();
-  } catch(e) {
+  } catch (e) {
     console.error("Firebase init failed:", e.message);
-    showSyncBanner((syncCode ? 'Sync: ' + syncCode + ' — ' : '') + 'Firebase error: ' + e.message, '#c0392b');
+    showSyncBanner(
+      (syncCode ? "Sync: " + syncCode + " — " : "") +
+        "Firebase error: " +
+        e.message,
+      "#c0392b",
+    );
     return;
   }
 
   // Track live connection. Fires immediately with current state, then on every change.
-  db.ref('.info/connected').on('value', function(snap) {
+  db.ref(".info/connected").on("value", function (snap) {
     var wasConnected = isConnected;
     isConnected = snap.val() === true;
 
@@ -750,7 +845,14 @@ function initFirebase() {
       // Just came back online — flush any queued entries.
       var pending = queueLoad().length;
       if (pending) {
-        showSyncBanner('\uD83D\uDCF6 Back online \u2014 syncing ' + pending + ' queued entr' + (pending === 1 ? 'y' : 'ies') + '\u2026', '#f39c12');
+        showSyncBanner(
+          "\uD83D\uDCF6 Back online \u2014 syncing " +
+            pending +
+            " queued entr" +
+            (pending === 1 ? "y" : "ies") +
+            "\u2026",
+          "#f39c12",
+        );
         queueFlush();
       } else {
         updateBannerWithQueue();
@@ -769,7 +871,7 @@ function initFirebase() {
 }
 
 function applyCode(code) {
-  syncCode   = code;
+  syncCode = code;
   entriesRef = db.ref("sessions/" + code + "/entries");
   localStorage.setItem("scout_sync_code", code);
   updateBannerWithQueue();
@@ -783,7 +885,11 @@ function showCodeModal() {
 }
 
 function joinCode() {
-  var input = document.getElementById("sync-input").value.trim().toUpperCase().replace(/\s+/g, "");
+  var input = document
+    .getElementById("sync-input")
+    .value.trim()
+    .toUpperCase()
+    .replace(/\s+/g, "");
   if (!input) return;
   document.getElementById("sync-modal").style.display = "none";
   applyCode(input);
@@ -808,7 +914,7 @@ function showSyncBanner(text, color) {
 // INIT
 // ============================================================
 
-window.onload = function() {
+window.onload = function () {
   // Set event code from config/event-config.js (so scouts don't have to type it)
   var eventEl = document.getElementById("input_e");
   if (eventEl && typeof EVENT_CODE !== "undefined" && EVENT_CODE) {
@@ -834,7 +940,7 @@ window.onload = function() {
   // Re-fetch schedule when event field changes
   if (eventEl) {
     eventEl.addEventListener("change", fetchSchedule);
-    eventEl.addEventListener("blur",   fetchSchedule);
+    eventEl.addEventListener("blur", fetchSchedule);
   }
 
   // Auto-fill team when match # changes
@@ -842,7 +948,9 @@ window.onload = function() {
   if (matchEl) matchEl.addEventListener("input", autoFillTeam);
 
   // Auto-fill team when robot or level radio changes
-  document.querySelectorAll('input[name="r"], input[name="l"]').forEach(function(el) {
-    el.addEventListener("change", autoFillTeam);
-  });
+  document
+    .querySelectorAll('input[name="r"], input[name="l"]')
+    .forEach(function (el) {
+      el.addEventListener("change", autoFillTeam);
+    });
 };
