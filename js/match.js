@@ -127,58 +127,6 @@ function counter(element, step) {
 }
 
 // ============================================================
-// TIMER (climb timer with 0.1s precision)
-// ============================================================
-
-function getIdBase(name) {
-  return name.slice(name.indexOf("_"), name.length);
-}
-
-function timer(element) {
-  var timerID = element.firstChild;
-  var tId = getIdBase(timerID.id);
-  var timerStatus = document.getElementById("status" + tId);
-  var startButton = document.getElementById("start" + tId);
-  var intervalField = document.getElementById("intervalId" + tId);
-  var inp = document.getElementById("input" + tId);
-
-  if (timerStatus.value === "stopped") {
-    timerStatus.value = "started";
-    startButton.setAttribute("value", "Stop");
-    var intId = setInterval(function () {
-      if (document.getElementById("status" + tId).value === "started") {
-        var t = parseFloat(inp.value) + 0.1;
-        inp.value = t.toFixed(1);
-      }
-    }, 100);
-    intervalField.value = intId;
-  } else {
-    timerStatus.value = "stopped";
-    startButton.setAttribute("value", "Start");
-    clearInterval(intervalField.value);
-    intervalField.value = "";
-  }
-}
-
-function resetTimer(element) {
-  var timerID = element.firstChild;
-  var tId = getIdBase(timerID.id);
-  var inp = document.getElementById("input" + tId);
-  var timerStatus = document.getElementById("status" + tId);
-  var startButton = document.getElementById("start" + tId);
-  var intervalField = document.getElementById("intervalId" + tId);
-
-  inp.value = 0;
-  if (intervalField.value !== "") clearInterval(intervalField.value);
-  intervalField.value = "";
-  timerStatus.value = "stopped";
-  startButton.setAttribute("value", "Start");
-}
-
-// TODO: add a "lap" button to the climb timer so scouts can record when each
-//       level was reached (L1 time, L2 time, L3 time) during a multi-stage climb.
-
-// ============================================================
 // FIELD IMAGE (auto-start position canvas)
 // ============================================================
 

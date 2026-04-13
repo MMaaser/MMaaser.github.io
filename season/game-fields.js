@@ -48,16 +48,12 @@ var FIELD_LABELS = {
   as1: "Auton Shot 1",
   as5: "Auton Shot 5",
   amf: "Auton Missed",
-  ac1: "Auton L1 Climb",
   // ── TELEOP (2026 game-specific) ──
   taw: "Won Auto?",
   ts1: "Teleop Shot 1",
   ts5: "Teleop Shot 5",
   tmf: "Teleop Missed",
 
-  // ── ENDGAME (2026 game-specific) ──
-  ect: "Climb Timer (s)",
-  efs: "Final Status",
   // ── MISC (mostly game-agnostic) ──
   die: "Died/Immobilized",
   tip: "Tippy",
